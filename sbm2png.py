@@ -1,7 +1,8 @@
 import os
 import sys
 import lzma
-import tkinter as tk
+from PIL import Image
+
 
 def convert_sbm_to_png(filepath):
     if not os.path.exists(filepath):
@@ -9,8 +10,8 @@ def convert_sbm_to_png(filepath):
         sys.exit(1)
         
     ext = os.path.splitext(filepath)[1].lower()
-    if ext not in ['.sbm', '.sbma']:
-        print("Error: Input file must be a compressed .sbm or .sbma file.")
+    if ext != '.sbm':
+        print("Error: Input file must be a compressed .sbm file.")
         sys.exit(1)
 
     with open(filepath, 'rb') as f:
@@ -31,13 +32,7 @@ def convert_sbm_to_png(filepath):
     header = raw_bytes[:header_end].decode('utf-8')
     pixel_bytes = raw_bytes[header_end + 1:]
     
-    if header.startswith('sbma'):
-        try:
-            width = int(header[4:])
-        except ValueError:
-            print("Syntax Error: Invalid width value in sbma header.")
-            sys.exit(1)
-    elif header.startswith('sbm'):
+    if header.startswith('sbm'):
         try:
             width = int(header[3:])
         except ValueError:
@@ -59,33 +54,32 @@ def convert_sbm_to_png(filepath):
         
     height = total_pixels // width
 
-    root = tk.Tk()
-    root.withdraw()
-    photo = tk.PhotoImage(width=width, height=height)
-    
+    # Create an RGBA image using Pillow
+    img = Image.new('RGBA', (width, height))
+    pixels = []
     for idx in range(total_pixels):
-        x = idx % width
-        y = idx // width
-        
         offset = idx * bytes_per_pixel
         r = pixel_bytes[offset]
         g = pixel_bytes[offset + 1]
         b = pixel_bytes[offset + 2]
-        
-        color_hex = f"#{r:02x}{g:02x}{b:02x}"
-        photo.put(color_hex, (x, y))
-        
+        a = pixel_bytes[offset + 3]
+        pixels.append((r, g, b, a))
+
+    img.putdata(pixels)
     output_png_path = os.path.splitext(filepath)[0] + '.png'
-    photo.write(output_png_path, format='png')
-    root.destroy()
-    
+    try:
+        img.save(output_png_path, 'PNG')
+    except Exception:
+        print("Error: Failed to write PNG file. Ensure you have write permissions and sufficient disk space.")
+        sys.exit(1)
+        
     print(f"[SUCCESS] Successfully converted {os.path.basename(filepath)} to {os.path.basename(output_png_path)}")
+
 
 if __name__ == "__main__":
     if len(sys.argv) < 2:
         print("Usage:")
         print("  python sbm2png.py <filename.sbm>")
-        print("  python sbm2png.py <filename.sbma>")
         sys.exit(1)
         
     convert_sbm_to_png(sys.argv[1])
