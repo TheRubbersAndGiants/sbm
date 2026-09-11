@@ -81,9 +81,9 @@ def resolve_token(token, index, custom_hex_val=None):
             hex_val = custom_hex_val
         else:
             hex_val = "000000ff"
-    elif len(raw_base) == 6:
+    elif len(raw_base) == 6 and all(c in '0123456789abcdefABCDEF' for c in raw_base):
         hex_val = raw_base + "ff"
-    elif len(raw_base) == 8:
+    elif len(raw_base) == 8 and all(c in '0123456789abcdefABCDEF' for c in raw_base):
         hex_val = raw_base
     else:
         print(f"Syntax Error at pixel {index + 1}: Invalid token '{token}'.")
@@ -187,10 +187,24 @@ def view_sbm(filename):
     canvas = tk.Canvas(root, width=window_width, height=window_height, bg="black", highlightthickness=0)
     canvas.pack()
     
+    def composite_over_white(hex_val):
+        r = int(hex_val[0:2], 16)
+        g = int(hex_val[2:4], 16)
+        b = int(hex_val[4:6], 16)
+        a = int(hex_val[6:8], 16)
+        if a >= 255:
+            return f"#{r:02x}{g:02x}{b:02x}"
+        alpha = a / 255.0
+        bg_r, bg_g, bg_b = 255, 255, 255
+        rr = int(round(r * alpha + bg_r * (1 - alpha)))
+        gg = int(round(g * alpha + bg_g * (1 - alpha)))
+        bb = int(round(b * alpha + bg_b * (1 - alpha)))
+        return f"#{rr:02x}{gg:02x}{bb:02x}"
+    
     for idx, hex_val in enumerate(pixels):
         x = (idx % width) * scale
         y = (idx // width) * scale
-        color_rgb = f"#{hex_val[0:6]}"
+        color_rgb = composite_over_white(hex_val)
         canvas.create_rectangle(x, y, x + scale, y + scale, fill=color_rgb, outline="")
         
     root.mainloop()
