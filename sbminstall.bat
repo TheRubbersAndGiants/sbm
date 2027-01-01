@@ -1,9 +1,17 @@
 @echo off
 setlocal enabledelayedexpansion
+cd /d "%~dp0"
+
 echo ====================================================
 echo            SBM AUTOMATED INSTALLER
 echo ====================================================
 echo.
+
+if not exist "sbm.py" (
+    echo [ERROR] Could not find sbm.py next to this installer.
+    pause
+    exit /b 1
+)
 
 set "INSTALL_DIR=%LOCALAPPDATA%\sbm-tools"
 
@@ -15,11 +23,10 @@ if not exist "%INSTALL_DIR%" (
 )
 
 echo [+] Copying compiler scripts...
-if exist "sbm.py" copy /Y "sbm.py" "%INSTALL_DIR%\" >nul
+copy /Y "sbm.py" "%INSTALL_DIR%\" >nul
 if exist "sbm2png.py" copy /Y "sbm2png.py" "%INSTALL_DIR%\" >nul
 
 echo [+] Generating global terminal command wrappers...
-
 (
 echo @echo off
 echo python "%INSTALL_DIR%\sbm.py" %%*
@@ -31,14 +38,7 @@ echo python "%INSTALL_DIR%\sbm2png.py" %%*
 ) > "%INSTALL_DIR%\sbm2png.bat"
 
 echo [+] Registering global environment path...
-echo %PATH% | findstr /I /C:"%INSTALL_DIR%" >nul
-if %errorlevel% neq 0 (
-    for /f "tokens=2*" %%A in ('reg query "HKCU\Environment" /v PATH') do set "OLD_PATH=%%B"
-    setx PATH "%INSTALL_DIR%;!OLD_PATH!" >nul
-    echo [SUCCESS] Added %INSTALL_DIR% to your system PATH.
-) else (
-    echo [*] %INSTALL_DIR% is already registered in your system PATH.
-)
+powershell -NoProfile -Command "$dir = '%INSTALL_DIR%'; $p = [Environment]::GetEnvironmentVariable('Path', 'User'); if (($p -split ';') -notcontains $dir) { [Environment]::SetEnvironmentVariable('Path', ($dir + ';' + $p).TrimEnd(';'), 'User'); Write-Host '[SUCCESS] Added to User PATH.' } else { Write-Host '[*] Already in User PATH.' }"
 
 echo.
 echo ====================================================
