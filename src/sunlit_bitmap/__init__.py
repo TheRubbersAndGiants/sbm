@@ -1,0 +1,51 @@
+"""Sunlit Bitmap (SBM) package."""
+
+from .sbm import (
+    MAGIC,
+    PRESETS,
+    NAMED_COLORS,
+    apply_math,
+    build_payload,
+    check_sbm,
+    composite_frame,
+    decode_sbm_bytes,
+    doc_to_flat_rgba,
+    encode_sbm,
+    expand_tokens,
+    info_sbm,
+    load_sbm_binary,
+    load_sbm_source,
+    main,
+    make_sbm,
+    parse_sbm_file,
+    parse_sbm_text,
+    resolve_token,
+    view_sbm,
+    web_snippet,
+)
+
+__all__ = [
+    "MAGIC",
+    "PRESETS",
+    "NAMED_COLORS",
+    "apply_math",
+    "build_payload",
+    "check_sbm",
+    "composite_frame",
+    "decode_sbm_bytes",
+    "doc_to_flat_rgba",
+    "encode_sbm",
+    "expand_tokens",
+    "info_sbm",
+    "load_sbm_binary",
+    "load_sbm_source",
+    "main",
+    "make_sbm",
+    "parse_sbm_file",
+    "parse_sbm_text",
+    "resolve_token",
+    "view_sbm",
+    "web_snippet",
+]
+
+__version__ = "2.0.0"

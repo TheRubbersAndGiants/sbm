@@ -1,0 +1,19 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "sunlit-bitmap"
+version = "2.0.0"
+description = "Sunlit Bitmap (SBM): a tiny hand-writable bitmap format with text and binary v2 support."
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+dependencies = ["Pillow"]
+
+[project.scripts]
+sbm = "sunlit_bitmap.sbm:main"
+sbm2png = "sunlit_bitmap.sbm2png:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
