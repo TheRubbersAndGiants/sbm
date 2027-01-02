@@ -1,6 +1,7 @@
 __pycache__/
-*.pyc
-.sbm
-.sbma
-*.png
-.txt
+*.py[cod]
+*.egg-info/
+dist/
+build/
+.venv/
+.DS_Store
