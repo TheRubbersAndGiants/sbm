@@ -4,11 +4,12 @@ Project file tree (clean) with line counts. Generated for fast navigation (AI/to
 
 ```text
 sbm/
-|-- .gitignore (6 lines)
+|-- .gitignore (7 lines)
 |-- AGENTS.md (123 lines)
 |-- LICENSE (21 lines)
 |-- Makefile (22 lines)
 |-- README.md (234 lines)
+|-- TREE.md (32 lines)
 |-- icon/
 |   |-- icon.icns (262 lines)
 |   |-- icon.ico (124 lines)
